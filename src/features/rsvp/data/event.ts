@@ -14,7 +14,7 @@ export const EVENT = {
   longDate: "Friday, January 8, 2027",
   venueInstagram: "karma_bydrunkenchef",
   /** Headcount, plus-ones included. RSVPs past this land on the waitlist. */
-  capacity: 45,
+  capacity: 48,
   maxPlusOnes: 3,
   entranceFee: "TBA",
   curfew: "Pending",
