@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { NextRequest } from "next/server";
 import { normalizeName } from "@/features/rsvp/contracts/rsvp.contract";
+import { EVENT } from "@/features/rsvp/data/event";
+
+const CAP = EVENT.capacity;
 
 // ── Stand-in for the Apps Script web app (docs/apps-script/Code.gs) ──────────
 interface Row {
@@ -159,11 +162,11 @@ describe("POST /api/rsvp", () => {
     expect(body.status.votes.friday).toBe(1);
   });
 
-  it("waitlists a party that would push past 40, but still counts the vote", async () => {
-    seed(38);
+  it("waitlists a party that would push past the cap, but still counts the vote", async () => {
+    seed(CAP - 2);
     const body = await (await rsvp("Ben", 2, "saturday")).json();
     expect(body.outcome).toBe("waitlisted");
-    expect(body.status.going).toBe(38);
+    expect(body.status.going).toBe(CAP - 2);
     expect(body.status.votes.saturday).toBe(2);
   });
 
@@ -230,7 +233,7 @@ describe("POST /api/rsvp", () => {
   });
 
   it("fills the last spot exactly, then closes", async () => {
-    seed(39);
+    seed(CAP - 1);
     expect((await (await rsvp("Cara")).json()).outcome).toBe("confirmed");
     const late = await (await rsvp("Dan")).json();
     expect(late.outcome).toBe("waitlisted");
@@ -247,7 +250,7 @@ describe("POST /api/rsvp", () => {
     const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
     expect(JSON.parse(String(init.body))).toMatchObject({
       secret: "test-secret",
-      capacity: 40,
+      capacity: CAP,
       action: "rsvp",
     });
   });
@@ -271,7 +274,7 @@ describe("POST /api/rsvp", () => {
 
   it("lists guests by first name and last initial, without contacts", async () => {
     await rsvp("Juan Dela Cruz", 2, "saturday");
-    seed(34); // 3 + 34 = 37 going, so Maria's 2 fit and Liza's 4 don't
+    seed(CAP - 6); // 3 + (CAP - 6) = CAP - 3 going, so Maria's 2 fit and Liza's 4 don't
     await rsvp("Maria Santos", 1);
     const body = await (await rsvp("Liza", 3)).json();
     const names = body.status.guests.map(
@@ -280,7 +283,7 @@ describe("POST /api/rsvp", () => {
     );
     expect(names).toEqual([
       "Juan D. +2",
-      "Earlier G. +33",
+      `Earlier G. +${CAP - 7}`,
       "Maria S. +1",
       "Liza +3 (waitlist)",
     ]);

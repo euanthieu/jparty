@@ -6,7 +6,7 @@ const SHEET_TIMEOUT_MS = 20_000;
 export class SheetNotConfiguredError extends Error {}
 
 /**
- * The guest list, the 40-head cap, duplicate checks and tickets all live in
+ * The guest list, the head cap, duplicate checks and tickets all live in
  * the Apps Script bound to the RSVP sheet (docs/apps-script/Code.gs), which
  * runs them under a lock. Routes only validate and forward.
  */
